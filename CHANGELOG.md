@@ -1,28 +1,25 @@
 # Changelog
 
-All notable changes to the Obituary Public API specification will be documented in this file.
+All notable changes to the Norbit API specification will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
-- Initial project structure with OpenAPI validation tooling
-- GitHub Actions CI pipeline for automated validation
-- Example JSON files for DeathNotice and ThanksNotice requests
-- Developer documentation
-
 ---
 
 ## [0.1.0] - 2026-02-04
 
 ### Added
-- Initial OpenAPI 3.0 specification for Obituary Public API
+- Initial OpenAPI 3.0 specification for Norbit (Norwegian Obituary) API
 - Core schemas: `Obituary`, `Agency`, `Media`, `Deceased`, `Ceremony`, `ContentBlock`, etc.
 - Support for `DeathNotice` and `ThanksNotice` ad types
 - OAuth2 client credentials authentication
 - Production, Staging, and Local development server configurations
+- GitHub Actions CI pipeline for automated validation
+- Example JSON files for all endpoint types
+- Apache 2.0 license
 
 ### Endpoints
 - `POST /v1/obituaries` - Create or update obituary
