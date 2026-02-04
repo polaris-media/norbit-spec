@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "count": 2,
+    "loadedAt": "2025-10-01T08:00:00.000Z"
+  },
+  "items": [
+    {
+      "packetGroup": "Midt-Norge",
+      "packetCode": "01ADR",
+      "packetName": "Adresseavisen pakke",
+      "pricelistCode": "ADR",
+      "placementCode": "C3",
+      "days": [
+        { "date": "2025-10-06", "isPrintDay": true },
+        { "date": "2025-10-07", "isPrintDay": true },
+        { "date": "2025-10-08", "isPrintDay": false },
+        { "date": "2025-10-09", "isPrintDay": true },
+        { "date": "2025-10-10", "isPrintDay": true }
+      ]
+    },
+    {
+      "packetGroup": "Vestlandet",
+      "packetCode": "01BA",
+      "packetName": "Bergens Avisen pakke",
+      "pricelistCode": "BA",
+      "placementCode": null,
+      "days": [
+        { "date": "2025-10-06", "isPrintDay": true },
+        { "date": "2025-10-07", "isPrintDay": false },
+        { "date": "2025-10-08", "isPrintDay": true },
+        { "date": "2025-10-09", "isPrintDay": true },
+        { "date": "2025-10-10", "isPrintDay": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Redocly CLI configuration
+# https://redocly.com/docs/cli/configuration/
+
+extends:
+  - recommended
+
+apis:
+  main:
+    root: openapi/swagger.yaml
+
+rules:
+  # Operation requirements (warn until spec is cleaned up)
+  operation-operationId: warn
+  operation-description: warn
+  operation-tag-defined: warn
+  operation-4xx-response: warn
+
+  # Schema validation
+  no-invalid-schema-examples: error
+
+  # Security
+  security-defined: warn
+
+  # Path and parameter naming
+  path-declaration-must-exist: error
+  path-not-include-query: error
+
+  # Response validation
+  no-empty-servers: error
+
+  # Allow additional properties in schemas (common in evolving APIs)
+  no-required-schema-properties-undefined: off
+
+  # Allow localhost for development
+  no-server-example.com: off
+
+  # License is optional for internal APIs
+  info-license: off
+
+  # Unused components are OK during development
+  no-unused-components: off
+
+theme:
+  openapi:
+    schemaExpansionLevel: 2

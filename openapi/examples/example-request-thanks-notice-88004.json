@@ -1,0 +1,57 @@
+{
+  "provider": "Testprovider",
+  "id": "88004",
+  "ad_type": "ThanksNotice",
+  "active": true,
+  "agency": {
+    "name": "Anonymt begravelsesbyrå",
+    "org_no": 999999999
+  },
+  "media": {
+    "id": 496
+  },
+  "publication_dates": {
+    "web": "2025-09-16T00:00:00.000Z"
+  },
+  "ceremony": {
+    "date_time": "2025-09-23T10:30:00.000Z",
+    "place": "Anonym kirke"
+  },
+  "deceased": {
+    "full_name": "Anonym Person"
+  },
+  "urls": {
+    "memorial_page": "https://example.org/minneside",
+    "donation": "https://example.org/donasjon",
+    "flower_shop": "https://example.org/blomster"
+  },
+  "content": [
+    {
+      "type": "headline",
+      "lines": ["Hjertelig takk"]
+    },
+    {
+      "type": "explanation",
+      "lines": [
+        "for all omsorg, blomster",
+        "og støtte i forbindelse med vår kjære"
+      ]
+    },
+    {
+      "type": "comment",
+      "lines": ["sin bortgang."]
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "center",
+          "order": 1,
+          "members": [
+            { "text": "Familien", "style": "normal" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "count": 3,
+    "loadedAt": "2025-09-26T08:00:00.000Z"
+  },
+  "items": [
+    {
+      "region": "Midt-Norge",
+      "product_code": "ADR",
+      "media_id": 785,
+      "newspaper_name": "Adresseavisen",
+      "ad_cost_type": "digital",
+      "ad_category": "obituary",
+      "price": 525,
+      "price_calc": "unit",
+      "year": 2025,
+      "booking_code": "DODI"
+    },
+    {
+      "region": "Midt-Norge",
+      "product_code": "ADR",
+      "media_id": 785,
+      "newspaper_name": "Adresseavisen",
+      "ad_cost_type": "print",
+      "ad_category": "obituary",
+      "price": 12,
+      "price_calc": "mm",
+      "year": 2025,
+      "booking_code": "DØDSFALL-A"
+    },
+    {
+      "region": "Midt-Norge",
+      "product_code": "ADR",
+      "media_id": 785,
+      "newspaper_name": "Adresseavisen",
+      "ad_cost_type": "production",
+      "ad_category": "obituary",
+      "price": 2.4,
+      "price_calc": "mm",
+      "year": 2025,
+      "booking_code": null
+    }
+  ]
+}

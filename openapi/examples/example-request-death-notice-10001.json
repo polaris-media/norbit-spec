@@ -1,0 +1,16 @@
+{
+  "provider": "DemoProvider",
+  "id": "10001",
+  "ad_type": "DeathNotice",
+  "active": true,
+  "agency": { "name": "Demo Agency", "org_no": "123456789" },
+  "media": { "id": 10, "name": "Demo Media" },
+  "publication_dates": { "web": "2025-10-08T00:00:00Z" },
+  "deceased": { "full_name": "Torbjørn Berget", "birth_date": "1941-07-15", "death_date": "2024-01-30" },
+  "content": [
+    { "type": "comment", "lines": ["Intro line"] },
+    { "type": "name", "lines": ["Torbjørn (Tobben)"] },
+    { "type": "explanation", "lines": ["sovnet stille inn."] },
+    { "type": "thanks", "lines": ["Takk for alt"] }
+  ]
+}

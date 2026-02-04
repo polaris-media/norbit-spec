@@ -1,0 +1,113 @@
+{
+  "provider": "Testprovider",
+  "id": "88002",
+  "ad_type": "DeathNotice",
+  "active": true,
+  "agency": {
+    "name": "Anonymt begravelsesbyrå",
+    "org_no": 999999999
+  },
+  "media": {
+    "id": 352
+  },
+  "publication_dates": {
+    "web": "2025-10-09T00:00:00.000Z"
+  },
+  "deceased": {
+    "full_name": "Anonym Person",
+    "birth_date": "1938-12-03",
+    "death_date": "2025-05-01"
+  },
+  "urls": {
+    "memorial_page": "https://example.org/minneside",
+    "flower_shop": "https://example.org/blomster"
+  },
+  "content": [
+    {
+      "type": "symbol",
+      "url": "https://www.agderposten.no/obituary/symbols/55960.jpg"
+    },
+    {
+      "type": "comment",
+      "lines": ["Min store kjærlighet"]
+    },
+    {
+      "type": "placeholder",
+      "kind": "dates"
+    },
+    {
+      "type": "explanation",
+      "lines": ["reiste fra meg i dag."]
+    },
+    {
+      "type": "place",
+      "lines": ["Anonymt sted"]
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "center",
+          "order": 1,
+          "members": [
+            { "text": "Pårørende", "style": "normal" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "symbol",
+      "url": "https://www.agderposten.no/obituary/symbols/56286.jpg"
+    },
+    {
+      "type": "comment",
+      "lines": ["Vår kjære far, min fine paps, morfar, bror, onkel"]
+    },
+    {
+      "type": "poem",
+      "lines": ["Høyt elsket, dypt savnet"]
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "left",
+          "order": 3,
+          "members": [
+            { "text": "Person A", "style": "normal" },
+            { "text": "Person B", "style": "normal" },
+            { "text": "Person C", "style": "normal" }
+          ]
+        },
+        {
+          "position": "right",
+          "order": 3,
+          "members": [
+            { "text": "Person F", "style": "normal" },
+            { "text": "Person G", "style": "normal" },
+            { "text": "Person H", "style": "normal" }
+          ]
+        },
+        {
+          "position": "center",
+          "order": 5,
+          "members": [
+            { "text": "Øvrig familie", "style": "normal" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "funeral",
+      "lines": [
+        "Bisettes fra Anonymt kapell",
+        "13. mai kl 13.00.",
+        "Velkommen til minnesamvær etter bisettelsen."
+      ]
+    },
+    {
+      "type": "agency",
+      "lines": ["Anonymt begravelsesbyrå"]
+    }
+  ]
+}

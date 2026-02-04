@@ -1,0 +1,1157 @@
+openapi: 3.0.3
+info:
+  title: Norbit API
+  description: |
+    **Norbit** (Norwegian Obituary) – Provider integration API for publishing obituaries and memorial notices.
+    - Strict requirements: pre-split lines, no `#`/line breaks in text.
+    - If the death date is also presented in an explanation block, both may be supplied and will be rendered (omit `death_date` if you want to avoid duplication).
+  version: 0.1.0
+servers:
+  - url: https://obituary-api.polarismedia.no/public/api
+    description: Production
+  - url: https://stage-obituary-api.polarismedia.no/public/api
+    description: Staging
+  - url: http://localhost:3000
+    description: Local development
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          # Use the public base path so Swagger UI Authorize works behind ingress
+          tokenUrl: /public/api/oauth/token
+          scopes:
+            read: "Read access to obituary data"
+            write: "Write access to obituary data"
+  schemas:
+    Obituary:
+      type: object
+      additionalProperties: false
+      required: [id, ad_type, agency, media, content]
+      properties:
+        provider:
+          type: string
+          description: Provider name (e.g. "Nuvinno")
+          maxLength: 100
+        id:
+          type: string
+          description: Provider’s ad ID (unique per provider)
+          maxLength: 128
+        ad_type:
+          type: string
+          enum: [DeathNotice, ThanksNotice]
+        active:
+          type: boolean
+          description: Active on web (default true). Do not use this field to cancel/unpublish.
+          default: true
+        agency:
+          $ref: "#/components/schemas/Agency"
+        media:
+          $ref: "#/components/schemas/Media"
+        publication_dates:
+          $ref: "#/components/schemas/PublicationDates"
+        ceremony:
+          $ref: "#/components/schemas/Ceremony"
+        deceased:
+          $ref: "#/components/schemas/Deceased"
+        urls:
+          $ref: "#/components/schemas/Urls"
+        content:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ContentBlock"
+        print:
+          $ref: "#/components/schemas/PrintSpec"
+        order:
+          $ref: "#/components/schemas/OrderMeta"
+
+    Agency:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        org_no:
+          oneOf:
+            - type: string
+            - type: integer
+          description: Organization number (optional)
+
+    Media:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id:
+          type: integer
+          description: Publication ID (must match agreed list)
+        name:
+          type: string
+          description: Readable name (optional)
+          maxLength: 200
+
+    PublicationDates:
+      type: object
+      additionalProperties: false
+      properties:
+        web:
+          type: string
+          format: date-time
+          description: ISO 8601 (UTC)
+
+    Ceremony:
+      type: object
+      additionalProperties: false
+      properties:
+        date_time:
+          type: string
+          format: date-time
+          description: Ceremony date/time (ISO 8601, UTC)
+        place:
+          type: string
+          maxLength: 200
+
+    Deceased:
+      type: object
+      additionalProperties: false
+      description: |
+        Deceased person metadata. Exactly one of `full_name` or `full_name_lines` must be supplied.
+        - Use `full_name` for single-line names.
+        - Use `full_name_lines` (array) for intentional line breaks (e.g. very long names).
+        The server will derive the missing representation internally:
+        - If `full_name` provided, it is treated as a single line; `full_name_lines` in responses is omitted unless there were multiple original lines.
+        - If `full_name_lines` provided, they are joined with a single space to form `full_name`.
+        Responses (strategy B): always include `full_name`; include `full_name_lines` only when more than one line was present.
+        If both fields are supplied in a request, the API returns 400.
+        If the death date is also presented in an explanation block as well, both will be rendered.
+        Maiden name (if supplied) is returned as `maiden_name` and may be rendered in parentheses or on a separate line depending on template logic.
+      oneOf:
+        - required: [full_name]
+        - required: [full_name_lines]
+      properties:
+        full_name:
+          type: string
+          maxLength: 200
+          description: Single-line full name. Mutually exclusive with `full_name_lines`.
+        full_name_lines:
+          type: array
+          minItems: 1
+          maxItems: 10
+          description: Multi-line full name (each entry rendered as its own line). Mutually exclusive with `full_name`.
+          items:
+            type: string
+            maxLength: 100
+            pattern: '^(?!.*[\r\n#]).+$'
+        maiden_name:
+          type: string
+          maxLength: 200
+          description: Optional maiden (birth) surname. When present, rendering layer may append in parentheses or separate line.
+        birth_date:
+          type: string
+          format: date
+        death_date:
+          type: string
+          format: date
+
+    Urls:
+      type: object
+      additionalProperties: false
+      properties:
+        memorial_page:
+          type: string
+          format: uri
+          pattern: "^https://"
+          nullable: true
+        donation:
+          type: string
+          format: uri
+          pattern: "^https://"
+          nullable: true
+        flower_shop:
+          type: string
+          format: uri
+          pattern: "^https://"
+          nullable: true
+
+    # -------- Content blocks --------
+    ContentBlock:
+      oneOf:
+        - $ref: "#/components/schemas/SymbolBlock"
+        - $ref: "#/components/schemas/TextBlock"
+        - $ref: "#/components/schemas/PoemBlock"
+        - $ref: "#/components/schemas/MournersBlock"
+        - $ref: "#/components/schemas/PlaceholderBlock"
+      discriminator:
+        propertyName: type
+        mapping:
+          symbol: "#/components/schemas/SymbolBlock"
+          poem: "#/components/schemas/PoemBlock"
+          mourners: "#/components/schemas/MournersBlock"
+          comment: "#/components/schemas/TextBlock"
+          explanation: "#/components/schemas/TextBlock"
+          place: "#/components/schemas/TextBlock"
+          funeral: "#/components/schemas/TextBlock"
+          headline: "#/components/schemas/TextBlock"
+          agency: "#/components/schemas/TextBlock"
+          thanks: "#/components/schemas/TextBlock"
+          name: "#/components/schemas/TextBlock"
+          placeholder: "#/components/schemas/PlaceholderBlock"
+
+    SymbolBlock:
+      type: object
+      additionalProperties: false
+      required: [type, url]
+      properties:
+        type:
+          type: string
+          enum: [symbol]
+        url:
+          type: string
+          format: uri
+          pattern: "^https://"
+          description: URL to icon/symbol (png/svg/jpg)
+
+    TextBlock:
+      type: object
+      additionalProperties: false
+      required: [type, lines]
+      properties:
+        type:
+          type: string
+          enum: [comment, explanation, place, funeral, headline, agency, thanks, name]
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+            pattern: '^(?!.*[\r\n#]).+$'
+          description: Pre-split lines. No `#` or line breaks.
+
+    PoemBlock:
+      type: object
+      additionalProperties: false
+      required: [type, lines]
+      properties:
+        type:
+          type: string
+          enum: [poem]
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+            pattern: '^(?!.*[\r\n#]).+$'
+        author:
+          type: string
+          maxLength: 200
+          nullable: true
+
+    MournersBlock:
+      type: object
+      additionalProperties: false
+      required: [type, groups]
+      properties:
+        type:
+          type: string
+          enum: [mourners]
+        groups:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/MournersGroup"
+
+    # Placeholder block – used to pin placement of certain auto-derived data.
+    PlaceholderBlock:
+      type: object
+      additionalProperties: false
+      required: [type, kind]
+      properties:
+        type:
+          type: string
+          enum: [placeholder]
+        kind:
+          type: string
+          description: Kind of placeholder. Currently only 'dates'.
+          enum: [dates]
+      description: |
+        Optional marker that tells the service exactly where to render the birth/death dates
+        (derived from the deceased object). If omitted the dates are placed near the top
+        (after an intro comment or headline when present). Additional kinds may be added later.
+
+    MournersGroup:
+      type: object
+      additionalProperties: false
+      required: [position, order, members]
+      properties:
+        position:
+          type: string
+          enum: [left, center, right]
+        order:
+          type: integer
+          minimum: 1
+        members:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/MournerMember"
+
+    MournerMember:
+      type: object
+      additionalProperties: false
+      required: [text, style]
+      properties:
+        text:
+          type: string
+          description: Empty string allowed only for style=spacer
+          pattern: '^(|(?:(?![\r\n#]).)+)$'
+        style:
+          type: string
+          enum: [normal, small, x-small, spacer]
+
+    # -------- Print (production) --------
+    PrintSpec:
+      type: object
+      description: Print-specific metadata and scheduling. (Print template field removed; ad type now derived solely from root ad_type.)
+      required: [version, run_dates]
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          description: Supplier’s print version number
+        size:
+          type: object
+          additionalProperties: false
+          properties:
+            width_cols: { type: integer }
+            height_mm: { type: integer }
+        publication:
+          type: object
+          additionalProperties: false
+          properties:
+            code: { type: string }
+          description: |
+            Publication metadata. The service derives placement & position_code automatically based on ad_type (2025-09-30 rule):
+              - DeathNotice => placement "Dodsfall", position_code "DØ"
+              - ThanksNotice => placement "Takk", position_code "TAK"
+            Any client-supplied placement / position_code values are ignored.
+        run_dates:
+          type: array
+          description: Print publication dates (YYYY-MM-DD)
+          minItems: 1
+          items: { type: string, format: date }
+          uniqueItems: true
+        pdf:
+          type: object
+          additionalProperties: false
+          properties:
+            url: { type: string, format: uri, pattern: "^https://" }
+        # Note: print-level notes removed (2025-09-30). Use order.notes for general ordering instructions.
+
+    # -------- Order (business/finance) --------
+    OrderMeta:
+      type: object
+      description: Business/order metadata affecting web and/or print.
+      additionalProperties: false
+      properties:
+        scope:
+          type: array
+          description: Which channels this order covers
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [web, print]
+        # order_number removed from client contract – system now derives invoice/order reference
+        # as `${id}-${version}` internally for export (see XML builder). Left documented by comment only.
+        customer:
+          type: object
+          additionalProperties: false
+          properties:
+            alias_account_number:
+              type: string
+              description: Buyer’s alias account number (e.g. "1571")
+        costs:
+          type: object
+          additionalProperties: false
+          properties:
+            import_price: { type: number }
+            print_cost: { type: number }
+            digital_publishing_cost: { type: number }
+        replaces:
+          type: object
+          additionalProperties: false
+          description: Optional linkage if this order replaces a previous one
+          properties:
+            provider: { type: string }
+            id: { type: string }
+            print_version: { type: integer }
+        notes:
+          type: string
+
+    ObituaryCreated:
+      type: object
+      properties:
+        id:
+          type: string
+        provider:
+          type: string
+        hash:
+          type: string
+          description: Content hash (for idempotency)
+        received_at:
+          type: string
+          format: date-time
+        location:
+          type: string
+          format: uri
+
+    ObituaryUpsertResult:
+      type: object
+      description: Result of creating or updating an obituary. Reflects current API behavior.
+      properties:
+        id:
+          type: integer
+          description: Numeric ad id used internally
+        provider:
+          type: string
+        version:
+          type: integer
+        action:
+          type: string
+          enum: [created, updated]
+          description: Present when a write occurred
+        alreadyExisting:
+          type: boolean
+          description: True when identical content already exists (idempotent no-op)
+        eventAction:
+          type: string
+          enum: [created, duplicate, superseded]
+          description: Event store outcome for ORDER event when DB is enabled (absent when DB disabled)
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+tags:
+  - name: Authentication
+    description: OAuth 2.0 token management
+  - name: Obituaries
+    description: Create, update, and cancel obituary notices
+  - name: Reference Data
+    description: Prices, calendars, and customer lookups
+
+paths:
+  /oauth/token:
+    post:
+      operationId: getAccessToken
+      tags:
+        - Authentication
+      summary: Retrieve OAuth 2.0 token
+      description: Obtain an OAuth 2.0 access token using client credentials.
+        Use the token to authenticate requests to the API.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [client_id, client_secret, grant_type]
+              properties:
+                client_id:
+                  type: string
+                  description: "Your client ID"
+                  example: "example-client-id"
+                client_secret:
+                  type: string
+                  description: "Your client secret"
+                  example: "example-client-secret"
+                grant_type:
+                  type: string
+                  enum: [client_credentials]
+                  description: "Must be 'client_credentials'"
+                  example: "client_credentials"
+                scope:
+                  type: string
+                  description: "Optional scopes (space-separated)"
+                  example: "read write"
+      responses:
+        "200":
+          description: Access token retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    description: "The OAuth 2.0 access token"
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  token_type:
+                    type: string
+                    description: "Type of the token, e.g., 'Bearer'"
+                    example: "Bearer"
+                  expires_in:
+                    type: integer
+                    description: "Lifetime of the token in seconds"
+                    example: 3600
+        "400":
+          description: Invalid request
+        "401":
+          description: Invalid client credentials
+
+  
+
+  /obituaries:
+    post:
+      summary: Create or update a web/print notice
+      description: |
+        Creates a new notice (idempotent update based on `id` + content hash).
+        Use the **Cancellation API** for unpublishing.
+        
+        PDF Handling (2025-10-07 change):
+        - If the request declares print scope (either `scope.channels` or `order.scope` includes `print`), a `print.pdf.url` MUST be supplied.
+        - When `print.pdf.url` is supplied the service now performs a mandatory fetch (and SFTP upload if enabled) BEFORE persisting or exporting.
+        - Failure to fetch or upload the PDF results in HTTP 424 (Failed Dependency) and **no** database writes or XML exports occur.
+        - Digital-only (no print scope / no `print.pdf.url`) requests are unaffected.
+        
+        Response Headers:
+        - `X-Transformed: true` – payload passed internal transformation.
+        - `X-Persisted: created|updated|skipped` – only when DB enabled.
+        - `X-Update: created|duplicate|replay` – update ingestion outcome (DB enabled path).
+        - `X-PDF-Early: ok` – early PDF fetch succeeded (when `print.pdf.url` present).
+      operationId: createObituary
+      tags:
+        - Obituaries
+      security:
+        - OAuth2: [write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Obituary"
+            examples:
+              deathNotice:
+                summary: DeathNotice – complete (web + print)
+                value:
+                  provider: Testprovider
+                  id: "9900002"
+                  ad_type: DeathNotice
+                  active: true
+                  agency:
+                    name: Testkunde Dødsannonser
+                    org_no: "999999998"
+                  media:
+                    id: 901
+                    name: Newspaper
+                  publication_dates:
+                    web: "2025-09-10T00:00:00Z"
+                  ceremony:
+                    date_time: "2025-09-15T13:00:00Z"
+                    place: Trondheim Cathedral
+                  deceased:
+                    full_name: Test Navn Senior
+                    birth_date: "1945-05-20"
+                    death_date: "2025-09-02"
+                  urls:
+                    memorial_page: "https://example.no/memorial/arne-johan-lunde"
+                    donation: "https://giver.no/cancerassociation"
+                    flower_shop: "https://example.no/flowers/arne-johan-lunde"
+                  content:
+                    - type: symbol
+                      url: "https://cdn.example.no/symbols/rose.png"
+                    - type: comment
+                      lines:
+                        [
+                          "Vår kjære ektemann, far og bestefar"
+                        ]
+                    - type: explanation
+                      lines: ["sovnet stille inn."]
+                    - type: place
+                      lines: ["Trondheim"]
+                    - type: poem
+                      lines:
+                        - "Takk for alle gode minner,"
+                        - "din godhet og ditt smil."
+                      author: "Familien"
+                    - type: mourners
+                      groups:
+                        - position: center
+                          order: 1
+                          members:
+                            - text: "Test Barn 1"
+                              style: normal
+                            - text: "med familie"
+                              style: x-small
+                        - position: center
+                          order: 2
+                          members:
+                            - text: ""
+                              style: spacer
+                            - text: "Øvrig familie"
+                              style: normal
+                    - type: funeral
+                      lines:
+                        - "Begraves fra Trondheim Domkirke"
+                        - "Mandag 15. september kl. 13.00"
+                    - type: agency
+                      lines: ["Solvang Funeral Home"]
+                  print:
+                    version: 1
+                    size:
+                      width_cols: 2
+                      height_mm: 80
+                    publication:
+                      code: ADR
+                    run_dates: ["2025-09-11"]
+                    pdf:
+                      url: "https://cdn.solvang.no/print/9900002_1.pdf"
+                  order:
+                    scope: [web, print]
+                    customer:
+                      alias_account_number: "71000005" # Dummykunde Dødsannonser
+                    costs:
+                      import_price: 1500
+                      print_cost: 900
+                      digital_publishing_cost: 600
+                    notes: "Place with other death notices on page 6."
+              thanksNotice:
+                summary: ThanksNotice – simple (web + print)
+                value:
+                  provider: Testprovider
+                  id: "9900001"
+                  ad_type: ThanksNotice
+                  active: true
+                  agency:
+                    name: Testkunde Dødsannonser
+                    org_no: "999999999"
+                  media:
+                    id: 305
+                    name: Aftenposten
+                  publication_dates:
+                    web: "2025-09-12T00:00:00Z"
+                  deceased:
+                    full_name: "Test Navn"
+                  content:
+                    - type: symbol
+                      url: "https://cdn.ostlandet.no/symbols/dove.png"
+                    - type: headline
+                      lines: ["Hjertelig takk"]
+                    - type: explanation
+                      lines:
+                        - "for vennlig deltagelse, blomster og varme hilsener"
+                        - "i forbindelse med vår kjære Test Navns bortgang."
+                    - type: comment
+                      lines:
+                        - "Din omtanke varmet."
+                    - type: mourners
+                      groups:
+                        - position: center
+                          order: 1
+                          members:
+                            - text: "Test familien"
+                              style: normal
+                  print:
+                    version: 1
+                    size:
+                      width_cols: 1
+                      height_mm: 55
+                    publication:
+                      code: ADR
+                    run_dates: ["2025-09-12"]
+                    pdf:
+                      url: "https://cdn.ostlandet.no/print/9900001_1.pdf"
+                  order:
+                    scope: [web, print]
+                    customer:
+                      alias_account_number: "71000005" # Testkunde
+                    costs:
+                      import_price: 1100
+                      print_cost: 700
+                      digital_publishing_cost: 400
+                    notes: "Group with related thank you notices where possible."
+              secondNameLine:
+                summary: DeathNotice with an extra standalone name line (nickname or repetition)
+                value:
+                  provider: DemoProvider
+                  id: "10001"
+                  ad_type: DeathNotice
+                  active: true
+                  agency:
+                    name: Demo Agency
+                    org_no: "123456789"
+                  media:
+                    id: 10
+                    name: Demo Media
+                  publication_dates:
+                    web: "2025-10-08T00:00:00Z"
+                  deceased:
+                    full_name: Torbjørn Berget
+                    birth_date: "1941-07-15"
+                    death_date: "2024-01-30"
+                  content:
+                    - type: comment
+                      lines: ["Intro line"]
+                    - type: name
+                      lines: ["Torbjørn (Tobben)"]
+                    - type: explanation
+                      lines: ["sovnet stille inn."]
+                    - type: thanks
+                      lines: ["Takk for alt"]
+      responses:
+        "200":
+          description: Idempotent (already existing)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObituaryUpsertResult"
+              examples:
+                identical:
+                  value:
+                    id: 4501234
+                    provider: Nuvinno
+                    version: 1
+                    alreadyExisting: true
+        "201":
+          description: Created or updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObituaryUpsertResult"
+              examples:
+                created:
+                  value:
+                    id: 4501234
+                    provider: Nuvinno
+                    version: 1
+                    action: created
+                    eventAction: created
+                updated:
+                  value:
+                    id: 4501234
+                    provider: Nuvinno
+                    version: 1
+                    action: updated
+                    eventAction: superseded
+        "400":
+          description: Invalid request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "424":
+          description: PDF dependency failed (print.pdf.url provided but fetch or required storage failed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: pdf fetch failed after 1 attempt(s) id=4501234-1 ms=1250 lastError=The operation was aborted.
+        "401":
+          description: Missing/invalid token
+        "409":
+          description: Conflict (e.g. invalid transition or id used by another provider)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /obituaries/{id}/cancel:
+    post:
+      operationId: cancelObituary
+      tags:
+        - Obituaries
+      summary: Cancel an obituary
+      description: |
+        Cancels (unpublishes) an obituary from web and/or print channels.
+        Generates a kill XML for print cancellations when applicable.
+      security:
+        - OAuth2: [write]
+      parameters:
+        - name: id
+          in: path
+          description: Obituary id (path parameter)
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1 }
+          description: Specific print version to cancel. If omitted, the service may infer the latest existing version (non-persistent prototype behavior).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scope]
+              properties:
+                scope:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    type: string
+                    enum: [web, print]
+                print:
+                  type: object
+                  properties:
+                    version:
+                      type: integer
+                reason:
+                  type: string
+                requested_by:
+                  type: string
+            examples:
+              cancelWeb:
+                summary: Cancel web publication only
+                value:
+                  scope: ["web"]
+                  reason: "Family request"
+                  requested_by: "Funeral agency"
+              cancelPrint:
+                summary: Cancel print publication
+                value:
+                  scope: ["print"]
+                  print:
+                    version: 2
+                  reason: "Incorrect date"
+              cancelBoth:
+                summary: Cancel both web and print
+                value:
+                  scope: ["web", "print"]
+                  reason: "Complete withdrawal"
+      responses:
+        "200":
+          description: Obituary successfully cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  cancelled: { type: boolean }
+                  killVersion: { type: integer, nullable: true }
+                  export:
+                    type: object
+                    nullable: true
+                    properties:
+                      killFile: { type: string, description: Path to generated kill XML (server relative) }
+              examples:
+                webCancelled:
+                  summary: Web-only cancellation
+                  value:
+                    id: "88001"
+                    cancelled: true
+                    killVersion: null
+                    export: null
+                printCancelled:
+                  summary: Print cancellation with kill file
+                  value:
+                    id: "88001"
+                    cancelled: true
+                    killVersion: 2
+                    export:
+                      killFile: "/exports/kill/88001-v2-kill.xml"
+        "404": { description: Obituary not found }
+
+  /prices:
+    get:
+      operationId: getPrices
+      tags:
+        - Reference Data
+      summary: Retrieve price list
+      description: |
+        Returns a list of pricing rows for obituary products. Data is sourced from a JSON file
+        and cached in-memory with periodic refresh.
+        
+        The endpoint requires the `year` query parameter. Requests without `year` are rejected (400) to
+        prevent accidental full-dataset retrieval in interactive tools (Swagger UI) which can exhaust
+        client resources.
+      security:
+        - OAuth2: [read]
+      parameters:
+        - in: query
+          name: year
+          required: true
+          description: Filter by price list year (required)
+          schema: { type: integer, minimum: 1900, maximum: 3000 }
+        - in: query
+          name: region
+          schema: { type: string }
+        - in: query
+          name: product_code
+          schema: { type: string }
+        - in: query
+          name: media_id
+          schema: { type: integer }
+        - in: query
+          name: ad_cost_type
+          schema: { type: string, enum: [digital, print, production] }
+        - in: query
+          name: ad_category
+          schema: { type: string }
+      responses:
+        "200":
+          description: Price list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      loadedAt: { type: string, format: date-time }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        region: { type: string }
+                        product_code: { type: string }
+                        media_id: { type: integer }
+                        newspaper_name: { type: string }
+                        '1spalte_mm': { type: integer, nullable: true }
+                        '2spalte_mm': { type: integer, nullable: true }
+                        OrganisationNumber: { type: string, nullable: true }
+                        website: { type: string, nullable: true }
+                        email: { type: string, nullable: true }
+                        ad_cost_type: { type: string, enum: [digital, print, production] }
+                        ad_category: { type: string }
+                        price: { type: number, nullable: true }
+                        price_calc: { type: string }
+                        year: { type: integer }
+                        booking_code: { type: string, nullable: true }
+              examples:
+                sample:
+                  summary: Example filtered by year (and optional ad_cost_type)
+                  value:
+                    meta:
+                      count: 3
+                      loadedAt: "2025-09-26T08:00:00.000Z"
+                    items:
+                      - region: "Midt-Norge"
+                        product_code: "ADR"
+                        media_id: 785
+                        newspaper_name: "Adresseavisen"
+                        ad_cost_type: "digital"
+                        ad_category: "obituary"
+                        price: 525
+                        price_calc: "unit"
+                        year: 2025
+                        booking_code: "DODI"
+                      - region: "Midt-Norge"
+                        product_code: "ADR"
+                        media_id: 785
+                        newspaper_name: "Adresseavisen"
+                        ad_cost_type: "print"
+                        ad_category: "obituary"
+                        price: 12
+                        price_calc: "mm"
+                        year: 2025
+                        booking_code: "DØDSFALL-A"
+                      - region: "Midt-Norge"
+                        product_code: "ADR"
+                        media_id: 785
+                        newspaper_name: "Adresseavisen"
+                        ad_cost_type: "production"
+                        ad_category: "obituary"
+                        price: 2.4
+                        price_calc: "mm"
+                        year: 2025
+                        booking_code: null
+        "400":
+          description: Missing or invalid year parameter
+        "401":
+          description: Missing/invalid token
+
+  /calendar:
+    get:
+      operationId: getCalendar
+      tags:
+        - Reference Data
+      summary: Release calendar (print days)
+      description: |
+        Returns packet groups with daily print availability within a date range.
+        Requires a bounded window specified by `from_date` and `to_date` (inclusive, YYYY-MM-DD).
+        Optional filters: `pricelistCode`, `packetCode`.
+        Single-day lookups should pass the same value for both `from_date` and `to_date`.
+      security:
+        - OAuth2: [read]
+      parameters:
+        - in: query
+          name: from_date
+          required: true
+          description: Start date (inclusive, YYYY-MM-DD)
+          schema: { type: string, format: date }
+        - in: query
+          name: to_date
+          required: true
+          description: End date (inclusive, YYYY-MM-DD). Must be >= from_date.
+          schema: { type: string, format: date }
+        - in: query
+          name: pricelistCode
+          description: Filter by price list code (e.g., ADR, BA, RB)
+          schema: { type: string }
+        - in: query
+          name: packetCode
+          description: Filter by packet code (e.g., 01ADR)
+          schema: { type: string }
+      responses:
+        "200":
+          description: Calendar (range filtered)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      loadedAt: { type: string, format: date-time }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        packetGroup: { type: string }
+                        packetCode: { type: string }
+                        packetName: { type: string }
+                        pricelistCode: { type: string }
+                        placementCode: { type: string, nullable: true }
+                        days:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              date: { type: string, format: date }
+                              isPrintDay: { type: boolean }
+              examples:
+                weekView:
+                  summary: Print calendar for one week
+                  value:
+                    meta:
+                      count: 2
+                      loadedAt: "2025-10-01T08:00:00.000Z"
+                    items:
+                      - packetGroup: "Midt-Norge"
+                        packetCode: "01ADR"
+                        packetName: "Adresseavisen pakke"
+                        pricelistCode: "ADR"
+                        placementCode: "C3"
+                        days:
+                          - date: "2025-10-06"
+                            isPrintDay: true
+                          - date: "2025-10-07"
+                            isPrintDay: true
+                          - date: "2025-10-08"
+                            isPrintDay: false
+                          - date: "2025-10-09"
+                            isPrintDay: true
+                          - date: "2025-10-10"
+                            isPrintDay: true
+                      - packetGroup: "Vestlandet"
+                        packetCode: "01BA"
+                        packetName: "Bergens Avisen pakke"
+                        pricelistCode: "BA"
+                        placementCode: null
+                        days:
+                          - date: "2025-10-06"
+                            isPrintDay: true
+                          - date: "2025-10-07"
+                            isPrintDay: false
+                          - date: "2025-10-08"
+                            isPrintDay: true
+                          - date: "2025-10-09"
+                            isPrintDay: true
+                          - date: "2025-10-10"
+                            isPrintDay: true
+        "400":
+          description: Missing or invalid date parameters (from_date, to_date)
+        "401":
+          description: Missing/invalid token
+
+  /customers:
+    get:
+      operationId: getCustomers
+      tags:
+        - Reference Data
+      summary: Lookup customers by organization number
+      description: |
+        Returns customer records filtered by a required organization number. The filter matches either
+        `ORGANIZATIONNR` or `OFFICIALWORKSITENO` fields exactly. Without the required filter the endpoint
+        returns 400 to prevent large unfiltered payloads.
+      security:
+        - OAuth2: [read]
+      parameters:
+        - in: query
+          name: organizationNumber
+          description: Organization number to filter by (required). Matches either `ORGANIZATIONNR` or `OFFICIALWORKSITENO` exactly.
+          required: true
+          schema: { type: string, pattern: '^[0-9]{8,12}$' }
+      responses:
+        "200":
+          description: Matching customers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      loadedAt: { type: string, format: date-time }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        CUSTOMERID: { type: integer }
+                        CUSTOMERNAME: { type: string }
+                        ORGANIZATIONNR: { type: string }
+                        NOORDERCREATION: { type: boolean }
+              examples:
+                foundCustomers:
+                  summary: Matching customers found
+                  value:
+                    meta:
+                      count: 2
+                      loadedAt: "2025-10-01T08:00:00.000Z"
+                    items:
+                      - CUSTOMERID: 12345
+                        CUSTOMERNAME: "Begravelsesbyrå AS"
+                        ORGANIZATIONNR: "987654321"
+                        NOORDERCREATION: false
+                      - CUSTOMERID: 12346
+                        CUSTOMERNAME: "Begravelsesbyrå AS - Avd. Trondheim"
+                        ORGANIZATIONNR: "987654321"
+                        NOORDERCREATION: false
+                emptyResult:
+                  summary: No matching customers
+                  value:
+                    meta:
+                      count: 0
+                      loadedAt: "2025-10-01T08:00:00.000Z"
+                    items: []
+        "400": { description: Missing or invalid organizationNumber }
+        "401": { description: Missing/invalid token }

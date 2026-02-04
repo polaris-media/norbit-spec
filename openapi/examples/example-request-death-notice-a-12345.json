@@ -1,0 +1,92 @@
+{
+  "provider": "demo-provider",
+  "id": "A-12345",
+  "ad_type": "DeathNotice",
+  "active": true,
+  "agency": {
+    "name": "Kind Words Funeral",
+    "org_no": "987654321"
+  },
+  "media": {
+    "id": 101,
+    "name": "Example Daily"
+  },
+  "publication_dates": {
+    "web": "2025-09-18T10:00:00Z"
+  },
+  "ceremony": {
+    "date_time": "2025-09-22T11:00:00Z",
+    "place": "Central Chapel"
+  },
+  "deceased": {
+    "full_name": "Ola Nordmann",
+    "birth_date": "1943-02-14",
+    "death_date": "2025-09-10"
+  },
+  "urls": {
+    "memorial_page": "https://example.com/memorial/ola-nordmann",
+    "donation": "https://charity.example.org/donate",
+    "flower_shop": "https://flowers.example.com/order"
+  },
+  "content": [
+    {
+      "type": "symbol",
+      "url": "https://assets.example.com/symbols/cross.png"
+    },
+    {
+      "type": "headline",
+      "lines": ["Til minne"]
+    },
+    {
+      "type": "comment",
+      "lines": [
+        "Vårt kjære minne om Ola.",
+        "Han vil bli savnet av mange."
+      ]
+    },
+    {
+      "type": "poem",
+      "lines": [
+        "Et hjerte av gull har sluttet å slå,",
+        "to flittige hender er foldet i ro."
+      ],
+      "author": "Ukjent"
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "center",
+          "order": 1,
+          "members": [
+            { "text": "Kari", "style": "normal" },
+            { "text": "Per", "style": "normal" },
+            { "text": "Barnebarn", "style": "small" }
+          ]
+        },
+        {
+          "position": "right",
+          "order": 1,
+          "members": [
+            { "text": "Familien", "style": "x-small" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "funeral",
+      "lines": [
+        "Bisettes i Central Chapel",
+        "mandag 22. september kl. 11.00"
+      ]
+    },
+    {
+      "type": "agency",
+      "lines": ["Kind Words Funeral AS"]
+    },
+    {
+      "type": "thanks",
+      "lines": ["Takk for all støtte og omtanke."]
+    }
+  ]
+}

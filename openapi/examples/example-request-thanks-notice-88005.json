@@ -1,0 +1,62 @@
+{
+  "provider": "Testprovider",
+  "id": "88005",
+  "ad_type": "ThanksNotice",
+  "active": true,
+  "agency": {
+    "name": "Anonymt begravelsesbyrå",
+    "org_no": 999999999
+  },
+  "media": {
+    "id": 496
+  },
+  "publication_dates": {
+    "web": "2025-10-04T00:00:00.000Z"
+  },
+  "ceremony": {
+    "date_time": "2025-09-25T11:00:00.000Z",
+    "place": "Anonymt kapell"
+  },
+  "urls": {
+    "memorial_page": "https://example.org/minneside",
+    "flower_shop": "https://example.org/blomster"
+  },
+  "content": [
+    {
+      "type": "symbol",
+      "url": "https://www.agderposten.no/obituary/symbols/58998.jpg"
+    },
+    {
+      "type": "headline",
+      "lines": ["Hjertelig takk"]
+    },
+    {
+      "type": "explanation",
+      "lines": [
+        "for blomster og varme hilsener,",
+        "samt all vennlig deltagelse i forbindelse med vår kjære avdøde"
+      ]
+    },
+    {
+      "type": "comment",
+      "lines": [
+        "sin bortgang.",
+        "Tusen takk for pengegaven",
+        "til helsetjenesten",
+        "og institusjonen."
+      ]
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "center",
+          "order": 1,
+          "members": [
+            { "text": "Pårørende", "style": "normal" }
+          ]
+        }
+      ]
+    }
+  ]
+}

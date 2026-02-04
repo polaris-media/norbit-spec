@@ -1,0 +1,119 @@
+{
+  "provider": "Testprovider",
+  "id": "88001",
+  "ad_type": "DeathNotice",
+  "active": true,
+  "agency": {
+    "name": "Anonymt begravelsesbyrå",
+    "org_no": 999999999
+  },
+  "media": {
+    "id": 306
+  },
+  "publication_dates": {
+    "web": "2025-10-04T00:00:00.000Z"
+  },
+  "ceremony": {
+    "date_time": "2025-10-10T13:00:00.000Z",
+    "place": "Anonymt kapell"
+  },
+  "deceased": {
+    "full_name": "Anonym Person",
+    "birth_date": "1941-12-11",
+    "death_date": "2025-09-28"
+  },
+  "urls": {
+    "memorial_page": "https://example.org/minneside",
+    "flower_shop": "https://example.org/blomster"
+  },
+  "content": [
+    {
+      "type": "symbol",
+      "url": "https://www.agderposten.no/obituary/symbols/55960.jpg"
+    },
+    {
+      "type": "comment",
+      "lines": [
+        "Min inderlig kjære mann,",
+        "vår kjære pappa, svigerfar, bestefar, oldefar,",
+        "bror, svoger og onkel"
+      ]
+    },
+    {
+      "type": "explanation",
+      "lines": ["sovnet stille inn."]
+    },
+    {
+      "type": "placeholder",
+      "kind": "dates"
+    },
+    {
+      "type": "place",
+      "lines": ["Anonymt sted"]
+    },
+    {
+      "type": "poem",
+      "lines": [
+        "Ankeret er lettet,",
+        "seil er satt mot siste havn."
+      ]
+    },
+    {
+      "type": "mourners",
+      "groups": [
+        {
+          "position": "center",
+          "order": 1,
+          "members": [
+            { "text": "Pårørende 1", "style": "normal" }
+          ]
+        },
+        {
+          "position": "left",
+          "order": 1,
+          "members": [
+            { "text": "Pårørende 2", "style": "normal" },
+            { "text": "Pårørende 3", "style": "normal" }
+          ]
+        },
+        {
+          "position": "right",
+          "order": 1,
+          "members": [
+            { "text": "Pårørende 4", "style": "normal" },
+            { "text": "Pårørende 5", "style": "normal" }
+          ]
+        },
+        {
+          "position": "center",
+          "order": 2,
+          "members": [
+            { "text": "Pårørende 6 og 7", "style": "normal" },
+            { "text": "Pårørende 8 og 9", "style": "normal" },
+            { "text": "Pårørende 10, 11, 12", "style": "normal" }
+          ]
+        },
+        {
+          "position": "center",
+          "order": 3,
+          "members": [
+            { "text": "Pårørende 13, 14, 15", "style": "normal" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "funeral",
+      "lines": [
+        "Bisettes fra Anonymt kapell",
+        "fredag 10. oktober kl. 13.00.",
+        "En stor takk til alle involverte",
+        "for god omsorg og pleie."
+      ]
+    },
+    {
+      "type": "agency",
+      "lines": ["Minneside: example.org"]
+    }
+  ]
+}
