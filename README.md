@@ -26,12 +26,6 @@ npm ci
 # Validate spec and examples
 npm test
 
-# Strict validation (fails on example validation errors)
-npm run test:strict
-
-# Watch mode (re-validate on save)
-npm run validate:watch
-
 # Preview API docs locally
 npm run preview
 ```
